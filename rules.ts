@@ -31,11 +31,6 @@ const rules: KarabinerRules[] = [
             },
           },
         ],
-        to_if_alone: [
-          {
-            key_code: "escape",
-          },
-        ],
         type: "basic",
       },
       //      {
@@ -54,14 +49,14 @@ const rules: KarabinerRules[] = [
       //        ],
       //      },
     ],
-  },
+  },              
   ...createHyperSubLayers({
     spacebar: open(
       "raycast://extensions/stellate/mxstbr-commands/create-notion-todo"
     ),
     // b = "B"rowse
     b: {
-      t: open("https://twitter.com"),
+      // t: open("https://twitter.com"),
       // Quarterly "P"lan
       p: open("https://mxstbr.com/cal"),
       y: open("https://news.ycombinator.com"),
@@ -71,33 +66,19 @@ const rules: KarabinerRules[] = [
     },
     // o = "Open" applications
     o: {
-      1: app("1Password"),
-      g: app("Google Chrome"),
-      c: app("Notion Calendar"),
-      v: app("Zed"),
-      d: app("Discord"),
-      s: app("Slack"),
-      e: app("Superhuman"),
-      n: app("Notion"),
-      t: app("Terminal"),
+      a: app("Arc"),
+      t: app("iTerm"),
+      d: app("Adobe Acrobat Reader"),
+      o: app("Microsoft Outlook"),
+      v: app("Visual Studio Code"),
+      p: app("Microsoft PowerPoint"),
       // Open todo list managed via *H*ypersonic
-      h: open(
-        "notion://www.notion.so/stellatehq/7b33b924746647499d906c55f89d5026"
-      ),
-      z: app("zoom.us"),
       // "M"arkdown (Reflect.app)
-      m: app("Reflect"),
-      r: app("Reflect"),
+      m: app("MATLAB_R2024b"),
       f: app("Finder"),
-      // "i"Message
-      i: app("Texts"),
-      p: app("Spotify"),
-      a: app("iA Presenter"),
+      s: app("Spotify"),
       // "W"hatsApp has been replaced by Texts
-      w: open("Texts"),
-      l: open(
-        "raycast://extensions/stellate/mxstbr-commands/open-mxs-is-shortlink"
-      ),
+      
     },
 
     // TODO: This doesn't quite work yet.
@@ -365,6 +346,31 @@ fs.writeFileSync(
           complex_modifications: {
             rules,
           },
+          // Add the devices configuration here
+          devices: [
+            {
+              identifiers: {
+                is_keyboard: true,
+                product_id: 5122,
+                vendor_id: 12771
+              },
+              simple_modifications: [
+                {
+                  from: {
+                    key_code: "right_option"
+                  },
+                  to: [
+                    {
+                      apple_vendor_top_case_key_code: "keyboard_fn"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          virtual_hid_keyboard: {
+            keyboard_type_v2: "ansi"
+          }
         },
       ],
     },
