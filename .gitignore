@@ -1,2 +1,7 @@
 node_modules/
 karabiner.json
+
+.DS_Store
+*.before-*
+*.bak
+automatic_backups/

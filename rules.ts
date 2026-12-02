@@ -1,6 +1,13 @@
 import fs from "fs";
-import { KarabinerRules } from "./types";
+import { KarabinerRules, KeyCode, To } from "./types";
 import { createHyperSubLayers, app, open, rectangle, shell } from "./utils";
+
+const aero = (key: KeyCode, description: string) => ({
+  to: [
+    { key_code: key, modifiers: ["left_command", "left_control", "left_option", "left_shift"] },
+  ] as To[],
+  description,
+});
 
 const rules: KarabinerRules[] = [
   // Define the Hyper key itself
@@ -8,13 +15,17 @@ const rules: KarabinerRules[] = [
     description: "Hyper Key (⌃⌥⇧⌘)",
     manipulators: [
       {
-        description: "Caps Lock -> Hyper Key",
+        description: "Caps Lock -> Hyper Key (hold for Hyper; tap for Caps Lock)",
+        type: "basic",
         from: {
           key_code: "caps_lock",
           modifiers: {
             optional: ["any"],
           },
         },
+        // Cast to any because the project's TypeScript types don't include
+        // the karabiner parameter key name, but Karabiner accepts it.
+        parameters: ({ "basic.to_if_alone_timeout_milliseconds": 500 } as unknown) as any,
         to: [
           {
             set_variable: {
@@ -31,34 +42,42 @@ const rules: KarabinerRules[] = [
             },
           },
         ],
-        type: "basic",
+        to_if_alone: [
+          {
+            key_code: "caps_lock",
+            // macOS ignores very short caps lock presses
+            hold_down_milliseconds: 100,
+          } as any,
+        ],
       },
-      //      {
-      //        type: "basic",
-      //        description: "Disable CMD + Tab to force Hyper Key usage",
-      //        from: {
-      //          key_code: "tab",
-      //          modifiers: {
-      //            mandatory: ["left_command"],
-      //          },
-      //        },
-      //        to: [
-      //          {
-      //            key_code: "tab",
-      //          },
-      //        ],
-      //      },
     ],
-  },              
+  },
   ...createHyperSubLayers({
     spacebar: open(
       "raycast://extensions/stellate/mxstbr-commands/create-notion-todo"
     ),
+    // AeroSpace
+    left_arrow: aero("left_arrow", "AeroSpace: focus left"),
+    right_arrow: aero("right_arrow", "AeroSpace: focus right"),
+    up_arrow: aero("up_arrow", "AeroSpace: focus up"),
+    down_arrow: aero("down_arrow", "AeroSpace: focus down"),
+    return_or_enter: aero("return_or_enter", "AeroSpace: window mode"),
+    tab: aero("tab", "AeroSpace: previous workspace"),
+    1: aero("1", "AeroSpace: workspace 1"),
+    2: aero("2", "AeroSpace: workspace 2"),
+    3: aero("3", "AeroSpace: workspace 3"),
+    4: aero("4", "AeroSpace: workspace 4"),
+    5: aero("5", "AeroSpace: workspace 5"),
+    6: aero("6", "AeroSpace: workspace 6"),
+    7: aero("7", "AeroSpace: workspace 7"),
+    8: aero("8", "AeroSpace: workspace 8"),
+    9: aero("9", "AeroSpace: workspace 9"),
     // b = "B"rowse
     b: {
       // t: open("https://twitter.com"),
       // Quarterly "P"lan
       p: open("https://mxstbr.com/cal"),
+      g: open("https://gemini.google.com/app"),
       y: open("https://news.ycombinator.com"),
       f: open("https://facebook.com"),
       r: open("https://reddit.com"),
@@ -66,19 +85,27 @@ const rules: KarabinerRules[] = [
     },
     // o = "Open" applications
     o: {
-      a: app("Arc"),
       t: app("iTerm"),
       d: app("Adobe Acrobat Reader"),
-      o: app("Microsoft Outlook"),
+      l: app("Microsoft Outlook"),
       v: app("Visual Studio Code"),
       p: app("Microsoft PowerPoint"),
-      // Open todo list managed via *H*ypersonic
-      // "M"arkdown (Reflect.app)
-      m: app("MATLAB_R2024b"),
+      z: app("Microsoft Teams"),
+      m: app("MATLAB_R2026a"),
       f: app("Finder"),
       s: app("Spotify"),
+      w: app("Microsoft Word"),
+      x: app("Firefox"),
+      e: app("Microsoft Edge"),
+      c: app("Claude"),
+      r: app("Zotero"),
+      k: app("Microsoft Excel"),
+      n: app("Panoply"),
+      i: app("Messages"),
+      a: app("Calendar"),
+      g: app("Globus Connect Personal"),
+      y: app("System Settings"),
       // "W"hatsApp has been replaced by Texts
-      
     },
 
     // TODO: This doesn't quite work yet.
@@ -96,7 +123,7 @@ const rules: KarabinerRules[] = [
     //   `,
     // },
 
-    // w = "Window" via rectangle.app
+    // w = "Window" via AeroSpace (moves, fullscreen, monitor, resize)
     w: {
       semicolon: {
         description: "Window: Hide",
@@ -107,13 +134,16 @@ const rules: KarabinerRules[] = [
           },
         ],
       },
-      y: rectangle("previous-display"),
-      o: rectangle("next-display"),
-      k: rectangle("top-half"),
-      j: rectangle("bottom-half"),
-      h: rectangle("left-half"),
-      l: rectangle("right-half"),
-      f: rectangle("maximize"),
+      y: aero("f18", "AeroSpace: window to other monitor"),
+      o: aero("f18", "AeroSpace: window to other monitor"),
+      k: aero("f15", "AeroSpace: move up"),
+      j: aero("f14", "AeroSpace: move down"),
+      h: aero("f13", "AeroSpace: move left"),
+      l: aero("f16", "AeroSpace: move right"),
+      f: aero("f17", "AeroSpace: fullscreen"),
+      c: aero("f12", "AeroSpace: balance sizes"),
+      "equal_sign": aero("f19", "AeroSpace: grow"),
+      "hyphen": aero("f20", "AeroSpace: shrink"),
       u: {
         description: "Window: Previous Tab",
         to: [
@@ -354,6 +384,7 @@ fs.writeFileSync(
                 product_id: 5122,
                 vendor_id: 12771
               },
+              manipulate_caps_lock_led: true,
               simple_modifications: [
                 {
                   from: {
@@ -378,3 +409,4 @@ fs.writeFileSync(
     2
   )
 );
+
